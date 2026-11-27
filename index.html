@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVN News</title>
+<meta name="description" content="AVN News — breaking news 24/7: markets, economy, politics, world, technology, crypto and sports.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fast wire-service front page, terse and urgent, black type on white with one red.
+   IDEA: the breaking-news wire: ticker on top, masthead, ruled section nav, story columns.
+   PICTURE: each story carries a drawn lead image keyed to its section (charts, coins, globe, stadium).
+   COLOUR and TYPE: white ground, ink #131313, AVN red #d31c23; Tinos for news text, Lato for brand and labels.
+   LAYOUT: lead story + latest rail, then section rows; article = one 760px column + sources + related row. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#131313,#ececec);--mute:light-dark(#585858,#a3a3a3);--soft:light-dark(#9a9a9a,#666);--line:light-dark(#d9d9d9,#2c2c2e);--red:#d31c23;--chip:light-dark(#545454,#3a3a3c);--panel:light-dark(#f5f5f5,#1a1a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tinos,"Times New Roman",serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+/* ticker */
+.ticker{background:#131313;color:#fff;height:48px;overflow:hidden;position:relative;font:13px/1.25 Tinos,serif}
+.track{display:flex;width:max-content;animation:run 45s linear infinite}
+.ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.tk{display:flex;align-items:center;gap:10px;padding:6px 18px;border-right:1px solid #2e2e2e;height:48px;white-space:nowrap}
+.tk:hover{background:#1f1f1f}
+.tk b{font-weight:400;display:block}.tk .p{color:#b1b1b1}.up{color:#2fb24c}.dn{color:#e5484d}
+.tk svg{width:60px;height:28px}
+.tnote{position:absolute;right:0;top:0;height:48px;display:flex;align-items:center;padding:0 12px 0 40px;background:linear-gradient(90deg,transparent,#131313 35%);color:#9a9a9a;font:11px Lato,sans-serif}
+/* header */
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tools{display:flex;align-items:center;gap:4px}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;background:none;border:0;border-radius:4px}
+.ib:hover{color:var(--red)}
+.ib svg{width:20px;height:20px}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.date{font:14px Lato,sans-serif;color:var(--mute);margin-right:8px}
+.logo{display:flex;align-items:center;gap:8px;font-family:Lato,sans-serif;color:var(--ink)}
+.mark{background:var(--red);color:#fff;font-weight:900;letter-spacing:.02em;padding:4px 12px 5px;border-radius:6px;transform:skewX(-10deg);font-size:34px;line-height:1}
+.mark span{display:inline-block;transform:skewX(10deg)}
+.wm{display:flex;flex-direction:column;line-height:.95}
+.wm b{font-size:30px;font-weight:900;color:var(--red)}.wm i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+nav ul{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;flex-wrap:wrap}
+nav a{display:block;padding:20px 8px;font-size:15px;text-transform:uppercase;letter-spacing:.02em;border-bottom:3px solid transparent}
+nav a:hover,nav a.on{color:var(--red);border-color:var(--red)}
+.burger{display:none}
+.search{max-height:0;overflow:hidden;transition:max-height .25s}
+.search.open{max-height:90px}
+.search form{display:flex;gap:8px;margin:14px 0}
+.search input{flex:1;font:18px Tinos,serif;padding:12px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:4px;padding:0 18px;min-height:44px;font:700 14px Lato,sans-serif}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+/* compact sticky header */
+.mini{position:fixed;inset:0 0 auto;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .25s;box-shadow:0 2px 10px rgb(0 0 0/.08)}
+.mini.show{transform:none}
+.mini .wrap{display:flex;align-items:center;gap:16px;height:58px}
+.mini .mark{font-size:22px;padding:3px 9px 4px}.mini .wm b{font-size:20px}.mini .wm i{display:none}
+.mini nav{flex:1;overflow-x:auto;scrollbar-width:none}.mini nav ul{flex-wrap:nowrap;justify-content:flex-start;gap:2px}
+.mini nav a{padding:18px 8px 15px;font-size:13px;white-space:nowrap}
+/* shared bits */
+.chip{display:inline-block;background:var(--red);color:#fff;font:700 12px/1 Tinos,serif;text-transform:uppercase;padding:4px 5px 3px;white-space:nowrap}
+.kw{background:var(--chip)}
+.kw:hover,.chip:hover{filter:brightness(1.15)}
+.time{color:var(--mute);font-size:13px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.time svg{width:12px;height:12px}
+.art{display:block;aspect-ratio:16/9;overflow:hidden;background:#222;position:relative}
+.art svg,.art img{width:100%;height:100%;display:block;object-fit:cover}
+.sect{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--ink);margin:44px 0 18px;padding:0 3px 4px}
+.sect h2{margin:0;font-size:18px;text-transform:uppercase;font-weight:700}
+.sect a{font-size:14px;color:var(--red)}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+/* home */
+.lead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;margin-top:32px}
+.lead h1{font-size:clamp(30px,3.6vw,46px);line-height:1.08;margin:14px 0 10px}
+.lead p{color:var(--mute);margin:0 0 10px;font-size:18px}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rail h3{font:700 15px Lato,sans-serif;text-transform:uppercase;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{border-top:1px solid var(--line);padding:12px 0}
+.rail li>a{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+.rm{display:flex;gap:10px;align-items:center}.rm a{color:var(--red);font-size:13px}
+.rail li>a:hover,.card h4 a:hover,.lead h1 a:hover{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:28px}
+.card h4{font-size:20px;line-height:1.2;margin:0 0 8px}
+.card .art{margin:8px 0}
+.card p{margin:0;font-size:16px;line-height:1.3}
+/* article */
+.story{max-width:760px;margin:0 auto;padding-top:40px}
+.story h1{font-size:clamp(32px,4.4vw,50px);line-height:1.1;margin:0 0 30px}
+.info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-bottom:18px}
+.info .by{color:var(--mute);padding-right:10px;border-right:1px solid var(--line)}
+.info .rt{margin-left:auto;font-size:13px;color:var(--mute)}
+.credit{position:absolute;right:0;bottom:0;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgb(0 0 0/.45);color:#ddd;font:700 10px Tinos,serif;text-transform:uppercase;padding:2px 6px}
+.body p{font-size:20px;line-height:1.55;margin:22px 0}
+.body a{color:var(--red);text-decoration:underline}
+.srcs{background:var(--panel);border-left:3px solid var(--red);padding:12px 16px;font-size:15px;margin:26px 0}
+.srcs b{font:700 13px Lato,sans-serif;text-transform:uppercase;display:block;margin-bottom:4px}
+.srcs a{color:var(--red);text-decoration:underline;margin-right:14px;display:inline-block}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 10px}
+.foot .kws{display:flex;gap:8px;flex-wrap:wrap}
+.share{display:flex;gap:2px;align-items:center;font-size:14px;color:var(--mute)}
+.pager{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.pager a{max-width:48%;font-size:16px;line-height:1.3;text-transform:none;letter-spacing:0;padding:0;border:0}.pager a:hover{color:var(--red)}
+.pager small{display:block;font:700 12px Lato,sans-serif;color:var(--mute);text-transform:uppercase;margin-bottom:3px}
+.pager a:last-child{text-align:right;margin-left:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#131313;color:#fff;padding:10px 16px;border-radius:4px;font:14px Lato,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw}
+.toast.on{opacity:1}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+pre.feed{background:var(--panel);padding:16px;overflow-x:auto;font-size:12px;line-height:1.45;max-height:420px}
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:80px;padding:44px 0 30px;text-align:center}
+footer .logo{justify-content:center;margin-bottom:22px}
+footer .links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin-bottom:10px;font-size:17px}
+footer .links a:hover{color:var(--red)}
+footer .soc{display:flex;justify-content:center;margin-bottom:12px}
+.terms{max-width:640px;margin:0 auto;padding:16px 0;border-block:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.4}
+.terms a{text-decoration:underline;color:var(--mute)}
+.copy{font-size:13px;color:var(--mute);margin-top:18px}
+.totop{margin-top:6px;background:none;border:1px solid var(--line);border-radius:4px;min-height:40px;padding:0 14px;font:13px Lato,sans-serif;color:var(--mute)}
+.totop:hover{color:var(--red);border-color:var(--red)}
+.cookie{position:fixed;inset:auto 0 0;background:#353535;color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px max(3vw,16px);font-size:14px;z-index:30}
+.cookie[hidden]{display:none}
+.cookie a{color:#f5c518}
+.cookie button{background:#f5c518;border:0;min-height:40px;padding:0 16px;font:14px Lato,sans-serif;border-radius:2px;color:#131313}
+.page{min-height:60vh}
+@media(max-width:1000px){.grid{--cols:2!important}nav a{font-size:13px;padding:18px 5px}.date{display:none}}
+@media(max-width:760px){
+ .burger{display:inline-grid}.sep{display:none}
+ header nav{display:none}header nav.open{display:block}
+ header nav ul{flex-direction:column}header nav a{border-bottom:1px solid var(--line);padding:14px 4px;font-size:15px}
+ .lead{grid-template-columns:minmax(0,1fr)}.mark{font-size:26px}.wm b{font-size:22px}
+ .body p{font-size:18px}.mini nav{display:none}.mini .wrap{justify-content:space-between}
+}
+@media(max-width:480px){.grid{--cols:1!important}.cookie{flex-direction:column;align-items:stretch}.info .rt{margin-left:0}.wm i{display:none}}
+@media(prefers-reduced-motion:reduce){.track,.dot{animation:none}.mini,.search{transition:none}}
+</style>
+</head>
+<body>
+<div class="ticker" aria-label="Crypto prices"><div class="track" id="track"></div><span class="tnote">Prices Nov 26 · CoinGecko</span></div>
+
+<header>
+ <div class="wrap">
+  <div class="top">
+   <a class="logo" href="#home" aria-label="AVN News home"><span class="mark"><span>AVN</span></span><span class="wm"><b>news</b><i>BREAKING 24/7</i></span></a>
+   <div class="tools">
+    <span class="date" id="today"></span>
+    <button class="ib" data-act="search" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
+    <span class="sep"></span>
+    <span class="soc" id="soc1"></span>
+    <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+   </div>
+  </div>
+  <div class="search" id="search"><form id="sform" role="search"><input id="q" type="search" placeholder="Search AVN News" aria-label="Search stories"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-act="clear">Clear</button></form></div>
+  <nav id="nav" aria-label="Sections"><ul></ul></nav>
+ </div>
+</header>
+
+<div class="mini" id="mini"><div class="wrap">
+ <a class="logo" href="#home" aria-label="AVN News home"><span class="mark"><span>AVN</span></span><span class="wm"><b>news</b></span></a>
+ <nav aria-label="Sections"><ul></ul></nav>
+ <button class="ib" data-act="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
+</div></div>
+
+<main class="wrap page" id="page"></main>
+
+<footer><div class="wrap">
+ <a class="logo" href="#home" aria-label="AVN News home"><span class="mark"><span>AVN</span></span><span class="wm"><b>news</b><i>BREAKING 24/7</i></span></a>
+ <div class="links"><a href="#about">About</a><a href="#contact">Contact Us</a><a href="#terms">Terms of Use</a><a href="#privacy">Privacy</a><a href="#credits">Photo credits</a><a href="#rss">RSS</a></div>
+ <div class="soc" id="soc2"></div>
+ <p class="terms">Please observe our <a href="#terms">Terms of Use</a>. Ticker prices are a daily snapshot and shown for information only. Nothing on AVN News is financial advice.</p>
+ <p class="copy">© <span id="yr"></span> AVN News. All rights reserved</p>
+ <button class="totop" data-act="top">Back to top ↑</button>
+</div></footer>
+
+<div class="cookie" id="cookie" hidden><div>This website uses cookies to ensure you get the best experience. Our <a href="#terms">Terms of Use</a> and <a href="#privacy">Data Protection Policy</a> explain the data we collect, why we collect it, and how we may share it.</div><button id="ok">I Accept</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// AVN News stories. d = publish time (ISO). src = [source name, url] the report is based on.
+// Body text is AVN's own wording of facts reported by the linked source.
+const STORIES=[
+{cat:"insights",d:"2026-11-27T12:00:00+01:00",by:"AVN Sports Desk",ph:"fordfield",t:"Thanksgiving made NFL history: three winners in the final seconds",kw:["nfl","thanksgiving"],src:[["The Big Lead","https://www.thebiglead.com/nfl-thanksgiving-slate-makes-history-bears-eagles-bills-win-final-seconds/"]],body:[
+"Every game of the NFL's Thanksgiving tripleheader was decided by a go-ahead score in the last three seconds, something no single day in league history had produced before, according to the Elias Sports Bureau.",
+"Chicago won at Detroit with a touchdown in the closing seconds, Philadelphia erased a 21-point deficit in Dallas for the biggest comeback ever seen on the holiday, and Buffalo beat Kansas City with a field goal at the gun.",
+"The results reshape two playoff pictures at once: the Bears now sit alone atop the NFC North, while the Bills hold on to the AFC's top spot and the inside track to home-field advantage."]},
+{cat:"crypto",d:"2026-11-27T11:30:00+01:00",by:"AVN Crypto Desk",ph:"casascius",t:"Bitcoin climbs back above $60,000 after bruising November",kw:["bitcoin","ether","prices"],src:[["FinFly / CoinGecko data","https://finfly.news/en/crypto/crypto-prices-2026-11-26"],["Coincu","https://www.coincu.com/market-macro-asia-session-roundup-2026-11-26/"],["Crypto digest","https://www.gtokentool.com/en/news/digest/2026-11-25"]],body:[
+"Bitcoin traded near $60,900 on Thursday, up about 3% on the day, as the wider market bounced. Ether recovered to roughly $1,700, BNB to about $560 and Solana to around $71, based on CoinGecko prices.",
+"XRP led the large caps with a gain of just over 4%, trading close to $0.96.",
+"The rebound comes after bitcoin slipped below $59,000 earlier in the week. Trading firm Talos called the recovery fragile, pointing to heavy selling in US spot bitcoin funds this month."]},
+{cat:"insights",d:"2026-11-27T11:00:00+01:00",by:"AVN Crypto Desk",ph:"btcbill",t:"Why bitcoin's bounce may not hold",kw:["bitcoin","etf flows","stablecoins"],src:[["Crypto Briefing","https://cryptobriefing.com/etf-outflows-impact-bitcoin/"],["Inside Bitcoins","https://insidebitcoins.com/news/bitcoin-etfs-bleed-cash-stablecoins-shrink"]],body:[
+"Three forces have weighed on bitcoin through November, and none of them has clearly turned. The first is fund flows: US spot bitcoin ETFs have recorded their worst month since launch, with net redemptions above $5 billion.",
+"The second is liquidity. The supply of dollar stablecoins, the cash that usually funds crypto buying, has fallen by tens of billions of dollars since its May peak, which 21Shares reads as investors leaving the asset class rather than rotating inside it.",
+"The third is macro. Bitcoin has been trading in step with tech stocks, and sticky US inflation has traders still pricing a Federal Reserve hike in December. Until one of those three shifts, rallies like this week's risk fading."]},
+{cat:"economy",d:"2026-11-27T10:40:00+01:00",by:"AVN Economics Desk",ph:"eccles2",t:"The rate-hike cycle is back: what changed in 2026",kw:["interest rates","inflation"],src:[["World Economic Forum","https://www.weforum.org/stories/economic-growth/why-are-prices-still-rising-and-more-top-economic-stories-to-read-this-month-jp"]],body:[
+"In September the European Central Bank, the US Federal Reserve and the Bank of Japan each raised rates by a quarter point, lifting the ECB deposit rate to 2.50%, the Fed's range to 3.75%–4.00% and the BoJ's policy rate to 1.25%.",
+"The trigger is a renewed burst of inflation tied to energy costs. The OECD now sees global headline inflation at 4.7% in 2026 before easing to 4.1% in 2027, while growth holds near 2.9% and 3.0%.",
+"That mix of steady growth and rising prices leaves central banks with a hard trade-off, and this week South Korea became the latest to tighten."]},
+{cat:"markets",d:"2026-11-27T10:15:00+01:00",by:"AVN Markets Desk",ph:"refinery",t:"OPEC+ heads into Sunday meeting that will set 2027 output",kw:["oil","opec+"],src:[["World Oil","https://worldoil.com/news/2026/11/1/opec-subgroup-keeps-oil-production-quotas-unchanged-for-december/"],["Devdiscourse","https://www.devdiscourse.com/article/international/4000316-opec-keeps-december-oil-output-targets-steady-ahead-of-tougher-call-for-2027"]],body:[
+"OPEC+ ministers meet on November 29 to settle the group's production policy for next year, after seven core members kept December targets unchanged for a third month in a row.",
+"Quotas have mattered less than usual this year: disruption in the Strait of Hormuz linked to the Iran war has kept most Gulf producers pumping well below their allowances, and about 2 million barrels a day of cuts remain in place through the end of 2026.",
+"Brent settled near $118 a barrel at the end of October, its highest since April, but physical markets have since shown softness as tanker traffic through Hormuz recovers toward prewar levels."]},
+{cat:"crypto",d:"2026-11-27T09:20:00+01:00",by:"AVN Crypto Desk",ph:"goldbtc",t:"Spot bitcoin ETFs log record $5.39 billion monthly outflow",kw:["bitcoin","etf flows"],src:[["Forexcrunch","https://www.forexcrunch.com/blog/2026/11/27/bitcoin-etf-record-outflows-november-2026/"]],body:[
+"US spot bitcoin exchange-traded funds have lost a net $5.39 billion so far in November, through the 25th, the biggest monthly outflow since the products launched in January 2024, according to SoSoValue data. The previous record was $4.51 billion in June.",
+"Wednesday's session alone saw $453 million leave the funds, with BlackRock's iShares Bitcoin Trust accounting for $330 million, Farside Investors data show.",
+"A 21Shares research note argues the selling reflects money exiting crypto altogether rather than fallout from the October 29 Binance hack, in which roughly $6.3 billion was stolen. The funds are now on course for their first negative year."]},
+{cat:"business",d:"2026-11-27T08:30:00+01:00",by:"AVN Business Desk",ph:"shopping",t:"Black Friday opens with record online spending forecast",kw:["retail","black friday"],src:[["PR Newswire via Finviz","https://finviz.com/news/424026/retails-1013-trillion-holiday-forecast-meets-its-first-earnings-test"],["Sherwood News","https://sherwood.news/markets/retailers-on-the-move-as-q3-results-roll-in-ahead-of-black-friday/"]],body:[
+"US retailers head into Black Friday with Adobe projecting record online spending of $275.1 billion between November 1 and December 31, up 6.7% from a year earlier.",
+"Recent results have set expectations high. Best Buy beat third-quarter forecasts and raised its outlook for the year, betting holiday discounts will drive tech upgrades, and Target also beat and raised.",
+"Analysts say shoppers remain selective, so the gap between retailers that win on price and those that do not may widen over the weekend."]},
+{cat:"conflict",d:"2026-11-27T06:36:00+01:00",by:"AVN World Desk",ph:"refinery2",t:"Bahrain condemns Houthi strike on Saudi oil refinery",kw:["houthis","saudi arabia","bahrain"],src:[["Breaking The News","https://breakingthenews.net/Article/Bahrain-condemns-Houthi-attacks-on-Saudi-oil-sites/67650521"]],body:[
+"Bahrain's foreign ministry condemned continuing Houthi attacks on civilian and economic sites in Saudi Arabia, including the strike on the Jazan oil refinery in which a Nepalese worker was killed and others were hurt.",
+"The ministry said the attacks breached Saudi sovereignty and international law, declared full solidarity with Riyadh and backed its right to defend itself.",
+"Manama called on the UN Security Council to act firmly to halt the strikes and offered condolences to the family of the worker who died."]},
+{cat:"sports",d:"2026-11-27T05:30:00+01:00",by:"AVN Sports Desk",ph:"highmark",t:"Bills edge Chiefs 13-10 with walk-off field goal in the rain",kw:["nfl","bills","chiefs"],src:[["FOX Sports","https://www.foxsports.com/stories/nfl/nfl-thanksgiving-takeaways-lions-bears-cowboys-eagles-bills-chiefs"],["ESPN","https://www.espn.com/nfl/story/_/id/50582822/thanksgiving-games-picks-schedule-fantasy-odds-2026"]],body:[
+"Buffalo beat Kansas City 13-10 on Thanksgiving night, kicking a field goal as time expired in cold, wet and windy conditions in Orchard Park.",
+"The game marked the first Thanksgiving meeting of two NFL MVP quarterbacks, Josh Allen and Patrick Mahomes, and turned into a grind on a sloppy field.",
+"The win keeps the Bills on top of the AFC in a race that could decide home-field advantage for the playoffs."]},
+{cat:"sports",d:"2026-11-27T01:10:00+01:00",by:"AVN Sports Desk",ph:"stadium",t:"Eagles stage record 21-point comeback to stun Cowboys",kw:["nfl","eagles","cowboys"],src:[["Sky Sports","https://www.skysports.com/nfl/live-blog/13616869/nfl-thanksgiving-2026-live-bears-vs-lions-cowboys-vs-eagles-updates-results-highlights-and-how-to-watch-live-on-sky-sports"],["FOX Sports","https://www.foxsports.com/stories/nfl/nfl-thanksgiving-takeaways-lions-bears-cowboys-eagles-bills-chiefs"],["ESPN","https://www.espn.com/nfl/story/_/id/50582822/thanksgiving-games-picks-schedule-fantasy-odds-2026"]],body:[
+"Philadelphia came back from 21 points down to beat Dallas on Thanksgiving, the largest comeback in the holiday's NFL history, taking the lead with two seconds left.",
+"Quarterback Joe Milton's big arm powered the rally as the 3-7 Eagles upset a Cowboys team that had been 8.5-point favorites at home.",
+"It was the second last-gasp finish of the day after Chicago's win in Detroit."]},
+{cat:"politics",d:"2026-11-26T22:30:00+01:00",by:"AVN Politics Desk",ph:"fcc",t:"Judge rules FCC violated ABC's free-speech rights",kw:["fcc","press freedom"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"A federal judge ruled that the Federal Communications Commission violated ABC's First Amendment rights.",
+"The ruling also bars the administration from reviewing or challenging ABC's local broadcast licenses in retaliation for its news coverage or satire.",
+"In a separate New York case, a judge dismissed a landlords' challenge to Mayor Zohran Mamdani's rent freeze, leaving the policy in place."]},
+{cat:"sports",d:"2026-11-26T22:00:00+01:00",by:"AVN Sports Desk",ph:"fordfield2",t:"Bears stun Lions in final seconds to seize NFC North lead",kw:["nfl","bears","lions"],src:[["NFL.com","https://www.nfl.com/news/thanksgiving-tripleheader-what-we-learned-from-bears-lions-eagles-cowboys-chiefs-bills"],["Sky Sports","https://www.skysports.com/nfl/live-blog/13616869/nfl-thanksgiving-2026-live-bears-vs-lions-cowboys-vs-eagles-updates-results-highlights-and-how-to-watch-live-on-sky-sports"]],body:[
+"Chicago overturned an 11-point fourth-quarter deficit at Ford Field and won when Caleb Williams threw the go-ahead touchdown with three seconds left.",
+"Both teams entered at 8-2, so the result moves the Bears alone into first place in the NFC North, the only division in the league with four teams above .500.",
+"Detroit's Jahmyr Gibbs had a big day, but the finish belonged to Williams."]},
+{cat:"conflict",d:"2026-11-26T21:46:00+01:00",by:"AVN World Desk",ph:"beqaa",t:"Israel strikes Hezbollah launchers in Lebanon's Beqaa Valley",kw:["israel","hezbollah","iran"],src:[["The Times of Israel","https://www.timesofisrael.com/liveblog-november-26-2026/"]],body:[
+"The Israeli military said it struck Hezbollah rockets and launchers in Lebanon's Beqaa Valley on Thursday evening.",
+"Earlier in the day, Iran denied responsibility for a deadly attack on a Kuwaiti air defense system.",
+"Hamas's leader said continued Israeli strikes on Gaza could not be accepted and that the group would discuss its response."]},
+{cat:"politics",d:"2026-11-26T21:00:00+01:00",by:"AVN World Desk",ph:"knesset",t:"Israel's Yashar and UTJ reach deal on draft-law principles",kw:["israel","coalition"],src:[["The Times of Israel","https://www.timesofisrael.com/liveblog-november-26-2026/"]],body:[
+"Gadi Eisenkot's Yashar party and United Torah Judaism have agreed on the key principles of a law governing military service for ultra-Orthodox men, public broadcaster Kan reported.",
+"The agreement could unlock coalition talks that have stalled over the conscription issue.",
+"Yashar also said it had resumed negotiations with The Democrats, ending a freeze that began days earlier."]},
+{cat:"politics",d:"2026-11-26T20:00:00+01:00",by:"AVN Politics Desk",ph:"port",t:"US proposes new tariffs on 14 trading partners over excess capacity",kw:["tariffs","trade","section 301"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"],["Coincu","https://www.coincu.com/market-macro-asia-session-roundup-2026-11-26/"],["EcoVadis","https://ecovadis.com/blog/section-301-structural-excess-capacity/"],["SBS News","https://news.sbs.co.kr/english/article.do?news_id=N1008864795"]],body:[
+"The Trump administration proposed new Section 301 tariffs on 14 major trading partners, including China, the European Union and Japan, citing structural excess industrial capacity. A public hearing is scheduled for January 25, 2027.",
+"The proposal grows out of an investigation the US Trade Representative opened on March 11 into 16 economies, with a final determination due by March 11, 2027.",
+"South Korea said Washington would keep its 15% tariff ceiling under the existing bilateral deal while leaving room to go as high as 25%. Economists warned the plan could push up consumer prices."]},
+{cat:"crypto",d:"2026-11-26T19:30:00+01:00",by:"AVN Crypto Desk",ph:"dollars",t:"Stablecoin supply posts steepest monthly drop since 2022",kw:["stablecoins","usdt","usdc"],src:[["Crypto Briefing","https://cryptobriefing.com/us-dollar-stablecoin-supply-falls-2026"]],body:[
+"The supply of US dollar stablecoins stood at about $282 billion to $283 billion on November 25–26, down from a peak near $312.9 billion in May.",
+"Supply is down $20.7 billion for the year, and November accounts for most of that, the largest single-month decline since May 2022 as both USDT and USDC shrank.",
+"Because stablecoins are the main cash leg of crypto trading, a shrinking float is often read as money leaving the market rather than moving between tokens."]},
+{cat:"economy",d:"2026-11-26T18:00:00+01:00",by:"AVN Economics Desk",ph:"eccles",t:"US inflation gauge hits 3.8% as Fed weighs December hike",kw:["inflation","fed","pce"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"],["Crypto Briefing","https://cryptobriefing.com/etf-outflows-impact-bitcoin/"]],body:[
+"The personal consumption expenditures price index rose 3.8% from a year earlier in October, with the core measure up 3.3% and prices rising 0.3% on the month.",
+"New York Fed President John Williams warned that inflation is too high ahead of the central bank's December 8–9 meeting, and a rate increase is on the table. CME FedWatch data still show traders leaning toward a quarter-point hike.",
+"The Fed's latest Beige Book described modest-to-moderate growth, sticky prices and cautious consumers, while weekly jobless claims fell to 189,000."]},
+{cat:"sports",d:"2026-11-26T18:00:00+01:00",by:"AVN Sports Desk",ph:"fordfield",t:"Steelers release Aaron Rodgers after public criticism of coach",kw:["nfl","steelers"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"],["Yahoo Sports","https://sports.yahoo.com/nfl/articles/nfl-thanksgiving-day-2026-full-123852051.html"]],body:[
+"Pittsburgh released quarterback Aaron Rodgers after he publicly criticized head coach Mike McCarthy.",
+"Rodgers had already been benched before the split.",
+"In other results, the Rams beat the Packers 26-13 on Thanksgiving Eve and Colorado shut out Montreal 6-0 behind 28 saves from Mackenzie Blackwood, his second straight shutout."]},
+{cat:"conflict",d:"2026-11-26T17:00:00+01:00",by:"AVN World Desk",ph:"cologne",t:"Germany arrests two Iraqis over alleged plot against Jewish sites",kw:["germany","terrorism","iran"],src:[["NCRI, citing German federal prosecutors","https://www.ncr-iran.org/en/news/iran-news-in-brief-november-26-2026/"]],body:[
+"German federal prosecutors said police arrested two Iraqi nationals suspected of belonging to a pro-Iran terrorist organization.",
+"The group is accused of planning attacks on Jewish and other targets in Europe, including a synagogue in Cologne.",
+"Prosecutors said the arrests were carried out by the Federal Criminal Police Office on Thursday."]},
+{cat:"crypto",d:"2026-11-26T15:00:00+01:00",by:"AVN Crypto Desk",ph:"wafer2",t:"Tokenized stocks see heavy trading as chip shares slide",kw:["tokenized stocks","binance"],src:[["KuCoin daily report","https://www.kucoin.com/news/articles/crypto-daily-market-report-november-25-2026"],["StockTitan","https://www.stocktitan.net/news/2026-11-26/"]],body:[
+"After a sharp sell-off in US semiconductor stocks, an on-chain tokenized product offering three-times inverse chip exposure jumped 26.7% in a day on about $103 million in volume, while its three-times long twin fell 26%.",
+"Freedom Holding said Binance has started trading FRHCB, a token backed by the company's shares, adding to the list of equity-linked tokens on major exchanges.",
+"South Korea, meanwhile, unveiled a draft Digital Asset Basic Act that would allow initial coin offerings, a shift from the country's long-standing ban."]},
+{cat:"technology",d:"2026-11-26T14:30:00+01:00",by:"AVN Tech Desk",ph:"wafer",t:"US widens AI chip license rules to five more countries",kw:["semiconductors","export controls","ai"],src:[["The Implicator","https://www.implicator.ai/nvidia-stock-16-month-low-q3-earnings.md"],["JournalArta","https://journalarta.com/en/2026/11/16/nvidia-china-export-curbs-shares-fall/"],["Morning News Update","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"A Commerce Department interim rule now requires licenses to export, re-export or transfer advanced AI chips to Brazil, Indonesia, Malaysia, Singapore and Thailand.",
+"The new requirement has frozen billions of dollars in financing for AI data centers planned in Southeast Asia, according to news reports.",
+"The rule targets a route that let China tap advanced computing power through third countries. Nvidia shares fell 4.1% the day it was issued."]},
+{cat:"world",d:"2026-11-26T12:30:00+01:00",by:"AVN World Desk",ph:"pyongyang",t:"North Korea orders Switzerland to shut new Pyongyang office",kw:["north korea","switzerland"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"North Korea ordered Switzerland to close its newly opened diplomatic office in Pyongyang and gave its senior diplomat 48 hours to leave.",
+"The move followed criticism from Kim Yo Jong, the leader's sister, over Swiss sanctions."]},
+{cat:"technology",d:"2026-11-26T11:00:00+01:00",by:"AVN Tech Desk",ph:"starlink",t:"FCC clears SpaceX for up to 1 million satellites for orbital AI data centers",kw:["spacex","satellites","ai"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"The Federal Communications Commission authorized SpaceX to deploy up to 1 million satellites for a network of orbiting AI data centers the company calls Starmind.",
+"The decision drew skepticism from scientists over the scale of the plan."]},
+{cat:"crypto",d:"2026-11-26T11:20:00+01:00",by:"AVN Crypto Desk",ph:"btcatm",t:"Fidelity files for spot Chainlink ETF",kw:["etf","chainlink"],src:[["Crypto News","https://cryptonews.net/news/analytics/33810474/"],["Phemex","https://phemex.com/news/article/phemex-crypto-market-daily-crypto-market-daily-report-market-analysis-insights-nov-26-104851"]],body:[
+"Fidelity filed a preliminary prospectus with the SEC on November 25 for a fund that would hold LINK directly and list on Nasdaq under the ticker FLNK.",
+"The fund would track the token's price after expenses and would not stake its holdings. No launch date has been set.",
+"In Japan, SBI Holdings, Sumitomo Mitsui Financial Group and the Solana Foundation said their joint venture is now operating as SBI Solana Global, focused on stablecoin payments and tokenized assets."]},
+{cat:"world",d:"2026-11-26T10:00:00+01:00",by:"AVN World Desk",ph:"macys",t:"Macy's parade postponed for first time in its 100-year history",kw:["new york","storm","thanksgiving"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"The Macy's Thanksgiving Day Parade was moved to Saturday, November 28, the first postponement in its 100-year history, because of forecast winds of 50 to 60 mph or more.",
+"A powerful East Coast storm brought heavy rain and wind to New England and snow to parts of the Midwest, disrupting holiday travel for millions. NBC aired last year's parade instead.",
+"In Southern California, potentially record king tides and a large Pacific swell caused coastal flooding and evacuation warnings."]},
+{cat:"economy",d:"2026-11-26T09:00:00+01:00",by:"AVN Economics Desk",ph:"seoul",t:"Bank of Korea raises key rate to 3.25%",kw:["interest rates","south korea"],src:[["SBS News","https://news.sbs.co.kr/english/article.do?news_id=N1008864795"]],body:[
+"The Bank of Korea raised its benchmark rate by a quarter point to 3.25%.",
+"It also sharply raised its growth forecasts, to 3.9% for this year and 4.1% for next year.",
+"On trade, Seoul said the US had signaled overproduction tariffs while keeping the 15% ceiling in their existing agreement, though Washington left room to raise duties to 25% later."]},
+{cat:"conflict",d:"2026-11-26T07:00:00+01:00",by:"AVN World Desk",ph:"riyadh",t:"Saudi-led coalition intercepts Houthi missiles aimed at Riyadh",kw:["houthis","saudi arabia","yemen"],src:[["Morning News Update","https://ru4people.substack.com/p/morning-news-update-november-26-2026"],["Prothom Alo / Reuters","https://en.prothomalo.com/bangladesh/z302801ymw"]],body:[
+"The Saudi-led coalition said it intercepted ballistic missiles fired by Yemen's Houthis toward Riyadh, the latest in a run of attacks on the kingdom.",
+"Fighting resumed after a years-long truce broke down in the summer. A Houthi strike on Riyadh's airport in October killed 13 people and forced it to shut.",
+"The United States has since ordered non-essential embassy staff and their families to leave Saudi Arabia, citing the Houthi threat."]},
+{cat:"business",d:"2026-11-25T14:00:00+01:00",by:"AVN Business Desk",ph:"hongkong",t:"BlackRock opens Hong Kong money fund that accepts stablecoins",kw:["blackrock","stablecoins","hong kong"],src:[["The Crypto Desk","https://thecryptodesk.substack.com/p/the-crypto-desk-wednesday-25-november"]],body:[
+"BlackRock launched a tokenized Hong Kong dollar money market fund that takes subscriptions in stablecoins, reportedly from professional investors only.",
+"The fund lets holders of a Hong Kong dollar stablecoin earn a money-market yield without first converting back to cash.",
+"The launch links a regulated fund directly to stablecoin payments in Hong Kong."]},
+{cat:"business",d:"2026-11-19T07:00:00+01:00",by:"AVN Business Desk",ph:"nasdaq",t:"Anthropic raises record $81.3 billion in IPO",kw:["ipo","ai","anthropic"],src:[["Khaleej Times / Reuters","https://www.khaleejtimes.com/anthropic-raises-record-81-billion-in-ipo-at-15-trillion-valuation"]],body:[
+"Anthropic priced its shares at $83, above the $70–$78 range, raising $81.3 billion in the largest stock-market debut on record and valuing the Claude developer at about $1.5 trillion.",
+"The company enlarged the offering by about 19% to 980 million shares, eclipsing the record SpaceX set in June. Shares trade on Nasdaq under the ticker ANT.",
+"Growth is costly: Anthropic spent nearly $9 billion on computing capacity and infrastructure in the first half of 2026, almost four times the year before."]},
+{cat:"politics",d:"2026-11-19T12:00:00+01:00",by:"AVN Politics Desk",ph:"capitol",t:"House Democrats pick Jeffries for speaker as party takes Congress",kw:["congress","midterms"],src:[["NPR","https://www.nprillinois.org/2026-11-19/morning-news-brief"],["NHPR","https://www.nhpr.org/2026-11-12/morning-news-brief"],["Axios","https://www.axios.com/politics-policy/2026/11/11"],["Political Wire","https://politicalwire.com/2026/11/09/"],["Morning News Update","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"House Democrats nominated Hakeem Jeffries to be the next speaker after the party won control of both chambers in the midterm elections.",
+"The results included an upset Senate win in Mississippi for Democrat Scott Colom, while House Republicans chose Jim Jordan as minority leader.",
+"In California, voters rejected a proposed tax on billionaires. Senate Democrats are now jockeying for leadership posts, with Sen. Chris Van Hollen gaining endorsements ahead of next week's caucus vote."]},
+{cat:"markets",d:"2026-11-16T22:30:00+01:00",by:"AVN Markets Desk",ph:"nvidia",t:"Nvidia slides to lowest close since mid-2025 as chip curbs widen",kw:["nvidia","semiconductors"],src:[["Gotrade News","https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-november-17-2026/"],["Webull / StockStory","https://www.webull.com/news/15935568950510592"]],body:[
+"Nvidia shares fell 4.1% to $156.14 on November 16, their lowest close since July 2025, as the Nasdaq Composite dropped 2.5%.",
+"The decline came the day before quarterly results and after the Commerce Department tightened licensing rules for advanced AI chips.",
+"The stock is down about 17% this year and roughly 35% below its October high of $239.24."]},
+{cat:"markets",d:"2026-11-26T21:30:00+01:00",by:"AVN Markets Desk",ph:"nyse",t:"Wall Street returns for shortened Black Friday session",kw:["stocks","black friday"],src:[["Morning News Update (Substack)","https://ru4people.substack.com/p/morning-news-update-november-26-2026"]],body:[
+"US stock markets, closed on Thursday for Thanksgiving, reopen on Friday for a shortened session that ends at 1 p.m. ET.",
+"In Wednesday's trading the Dow edged higher while the S&P 500 and Nasdaq slipped, as AI and chip stocks, led by Nvidia, came under renewed pressure.",
+"Investors are watching holiday sales data and the Fed's December 8–9 meeting, where a rate increase is being discussed."]},
+{cat:"technology",d:"2026-11-12T10:00:00+01:00",by:"AVN Tech Desk",ph:"pixel",t:"Google brings Gemini Intelligence to Pixel 10 phones",kw:["google","gemini","android"],src:[["Techloy","https://www.techloy.com/brief/topic/ai/?before=1794380436914"]],body:[
+"Google's November Pixel Drop adds Gemini Intelligence to the Pixel 10 family, except the Pixel 10a, along with improved voice typing and task automation.",
+"The update also brings AI-generated home screen widgets and Google's Rambler dictation technology to Pixel 10 handsets.",
+"Separately, Google released a dedicated Gemini app for Apple CarPlay and is adding proactive suggestions to Android Auto."]}
+];
+
+const X_URL="https://x.com/search?q=%22AVN%20News%22"; // replace with your X profile, e.g. https://x.com/yourhandle
+const CATS=[["home","Home"],["markets","Markets"],["economy","Economy"],["business","Business"],["politics","Politics"],["world","World"],["conflict","War/Terrorism"],["technology","Technology"],["crypto","Crypto"],["sports","Sports"],["insights","Insights"]];
+const CAT=Object.fromEntries(CATS);
+const PHOTOS={"fordfield": ["New York Jets vs. Detroit Lions 2026 03 (Ford Field).jpg", "Michael Barera", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "fordfield2": ["New York Jets vs. Detroit Lions 2026 02 (Ford Field).jpg", "Michael Barera", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "highmark": ["Highmark-Stadium-stats-board-2025.jpg", "WuTang94", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"], "stadium": ["Notre Dame Stadium 2011.JPG", "Know1one1", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "casascius": ["Casascius coin.jpg", "Steve Jurvetson", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"], "goldbtc": ["25 BTC Gold Casascius coin 2011 by Gage Skidmore.jpg", "Gage Skidmore", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "btcbill": ["$100 Bill with 25 BTC Gold Casascius coin on Ben Franklin's face by Gage Skidmore.jpg", "Gage Skidmore", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "btcatm": ["HK Bonham Road shop Bitcoin RoboCoin terminal Sep-2014 eMail.jpg", "Darwhaeramboi", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "nyse": ["New York Stock Exchange trading floor on Wall Street, New York, New York LCCN2011634218.tif", "Carol M. Highsmith", "Public domain", ""], "refinery": ["Snowfall at night over Brofjorden and Preemraff oil refinery.jpg", "W.carter", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/"], "refinery2": ["Mina-Al-Ahmadi oil refinery night.jpg", "Grubb", "Public domain", ""], "eccles": ["Eccles Building (26088200676).jpg", "Federal Reserve", "Public domain", ""], "eccles2": ["Marriner S. Eccles Federal Reserve Board Building.jpg", "AgnosticPreachersKid", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "seoul": ["Han River Seoul skyline Pixabay 1214950.jpg", "USAGI_POST", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/"], "riyadh": ["Riyadh Skyline.jpg", "B.alotaby", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "cologne": ["Synagoge Roonstraße, Köln-7836.jpg", "Raimond Spekking", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "beqaa": ["Beqaa valley 12.jpg", "Freedom's Falcon", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "knesset": ["Knesset front side - 2022.jpg", "Clema12", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "capitol": ["United States Capitol - west front.jpg", "Architect of the Capitol", "Public domain", ""], "fcc": ["FCC HQ.jpg", "Ser Amantio di Nicolao", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0"], "port": ["Container ship NYK Themis at the Port of Los Angeles.jpg", "Downtowngal", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "nvidia": ["NVIDIA Headquarters.jpg", "Coolcaesar", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "wafer": ["Silicon wafer researcher.jpg", "U.S. Department of Energy", "Public domain", ""], "wafer2": ["12-inch silicon wafer.jpg", "Peellden", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"], "starlink": ["Falcon 9 Starlink 6-45 Launch (8316286).jpg", "U.S. Space Force / Joshua Conti", "Public domain", ""], "macys": ["Macy's parade balloon inflation (11678).jpg", "Rhododendrites", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "pyongyang": ["Pyongyang Skyline - 02.jpg", "Jan Engelhardt", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "pixel": ["Google Pixel XL smartphone (30155264605).jpg", "Maurizio Pesce", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"], "shopping": ["ANWB store during Black Friday, Rotterdam-Centrum, Rotterdam (2020) 01.jpg", "Donald Trung Quoc Don", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"], "hongkong": ["Victoria Harbour skyscrapers.jpg", "Wilfredor", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/"], "nasdaq": ["Nasdaq MarketSite (51494550508).jpg", "ajay_suresh", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"], "dollars": ["1 United States dollar banknotes (348734).jpg", "Hamster28", "Public domain", ""]}; // key: [Wikimedia Commons file, author, license, license url]
+const phUrl=k=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(PHOTOS[k][0])+"?width=960";
+const phPage=k=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(PHOTOS[k][0].replace(/ /g,"_"));
+const XPATH="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z";
+const RSSPATH="M4 4v3a13 13 0 0 1 13 13h3A16 16 0 0 0 4 4zm0 6v3a7 7 0 0 1 7 7h3A10 10 0 0 0 4 10zm2 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z";
+// Crypto prices on Nov 26, 2026 (CoinGecko via FinFly): name, price, 24h %
+const TICKER=[["BTC",60906,2.98],["ETH",1699.44,2.46],["BNB",559.66,3.23],["SOL",71.11,3.45],["XRP",0.9577,4.22]];
+
+STORIES.sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).forEach((s,i)=>s.id="story-"+(i+1));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const clock='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
+const now=Date.now();
+const mins=s=>Math.max(1,Math.round((now-Date.parse(s.d))/6e4));
+const ago=s=>{const m=mins(s);return m<60?m+" min ago":m<1440?Math.floor(m/60)+(m<120?" hour ago":" hours ago"):new Date(s.d).toLocaleDateString("en-GB",{day:"numeric",month:"long"})};
+const tm=s=>`<span class="time">${clock}<time datetime="${esc(s.d)}" title="${esc(new Date(s.d).toLocaleString("en-GB"))}">${ago(s)}</time></span>`;
+const readT=s=>Math.max(1,Math.round(s.body.join(" ").split(/\s+/).length/270))+" min read";
+
+// drawn lead art, one scene per section
+function hash(str){let h=7;for(const c of str)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function art(s){
+ const r=hash(s.id),rnd=n=>{let x=(r*(n+3)*2654435761)>>>0;return (x%1000)/1000};
+ const P={markets:["#0d1b2a","#1b3a5c","#2fb24c"],crypto:["#140c24","#3b1c6b","#f7931a"],economy:["#10202b","#28566e","#e8c25c"],business:["#1b1b22","#3d4a5c","#d9d9d9"],politics:["#2a1414","#6b2a2a","#f0e6d8"],world:["#071f33","#0f4c75","#7cc6e8"],conflict:["#1d1a16","#4a3f33","#d98a3a"],technology:["#06141c","#0b3b4a","#3fe0d0"],sports:["#0b2614","#1f6b35","#ffffff"],insights:["#2b0f12","#d31c23","#ffd6d6"]}[s.cat]||["#111","#333","#d31c23"];
+ const [a,b,c]=P;let g="";
+ if(s.cat==="markets"||s.cat==="economy"){let y=300,pts=[];for(let i=0;i<=16;i++){y+= (rnd(i)-.42)*60;y=Math.min(390,Math.max(80,y));pts.push(i*50+","+y.toFixed(0))}
+  for(let i=0;i<16;i++){const h=40+rnd(i+30)*120;g+=`<rect x="${i*50+12}" y="${450-h}" width="26" height="${h}" fill="${c}" opacity=".18"/>`}
+  for(let i=1;i<6;i++)g+=`<path d="M0 ${i*75}H800" stroke="#fff" stroke-opacity=".08"/>`;
+  g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><polygon points="0,450 ${pts.join(" ")} 800,450" fill="${c}" opacity=".15"/>`}
+ else if(s.cat==="crypto"){for(let i=0;i<5;i++){const x=110+i*145+rnd(i)*30,y=140+rnd(i+9)*170,R=45+rnd(i+4)*40;g+=`<g opacity="${.5+i*.1}"><ellipse cx="${x}" cy="${y+R*.18}" rx="${R}" ry="${R}" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${R*.78}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4"/><path d="M${x-R*.28} ${y-R*.4}h${R*.38}a${R*.2} ${R*.2} 0 0 1 0 ${R*.4}h-${R*.38}zm0 ${R*.4}h${R*.44}a${R*.2} ${R*.2} 0 0 1 0 ${R*.4}h-${R*.44}z" fill="none" stroke="#fff" stroke-width="5"/></g>`}}
+ else if(s.cat==="world"){g+=`<circle cx="400" cy="250" r="170" fill="${b}"/><circle cx="400" cy="250" r="170" fill="none" stroke="${c}" stroke-width="3"/>`;for(let i=-2;i<=2;i++)g+=`<ellipse cx="400" cy="250" rx="${Math.abs(i)*55+12}" ry="170" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="2"/><path d="M${400-Math.sqrt(170**2-(i*60)**2)} ${250+i*60}H${400+Math.sqrt(170**2-(i*60)**2)}" stroke="${c}" stroke-opacity=".5" stroke-width="2"/>`;g+=`<path d="M330 170q40-30 80 0t60 50q-30 40-80 20t-60-70zM420 300q30-10 50 20t-20 50q-30-30-30-70z" fill="${c}" opacity=".55"/><ellipse cx="350" cy="180" rx="90" ry="50" fill="#fff" opacity=".08"/>`}
+ else if(s.cat==="politics"){g+=`<path d="M220 170 400 90 580 170z" fill="${c}"/><rect x="210" y="170" width="380" height="20" fill="${c}"/>`;for(let i=0;i<6;i++)g+=`<rect x="${235+i*62}" y="200" width="26" height="170" fill="${c}" opacity=".9"/><rect x="${235+i*62}" y="200" width="8" height="170" fill="#fff" opacity=".35"/>`;g+=`<rect x="190" y="370" width="420" height="22" fill="${c}"/><rect x="160" y="392" width="480" height="20" fill="${c}" opacity=".8"/>`}
+ else if(s.cat==="technology"){g+=`<rect x="280" y="130" width="240" height="190" rx="14" fill="${b}" stroke="${c}" stroke-width="4"/><rect x="330" y="175" width="140" height="100" rx="6" fill="${c}" opacity=".85"/>`;for(let i=0;i<6;i++){const o=150+i*32;g+=`<path d="M${o+140} 130v-50M${o+140} 320v50" stroke="${c}" stroke-width="5" opacity=".7"/>`}for(let i=0;i<5;i++){const o=150+i*36;g+=`<path d="M280 ${o}h-90M520 ${o}h90" stroke="${c}" stroke-width="5" opacity=".7"/><circle cx="185" cy="${o}" r="7" fill="${c}"/><circle cx="615" cy="${o}" r="7" fill="${c}"/>`}}
+ else if(s.cat==="sports"){g+=`<rect y="250" width="800" height="200" fill="${b}"/>`;for(let i=0;i<8;i++)g+=`<rect x="${i*100}" y="250" width="50" height="200" fill="#fff" opacity=".05"/>`;g+=`<path d="M0 340H800" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><ellipse cx="400" cy="340" rx="110" ry="40" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><ellipse cx="${330+rnd(2)*140}" cy="290" rx="50" ry="10" fill="#000" opacity=".35"/><circle cx="${330+rnd(2)*140}" cy="230" r="50" fill="#fff"/><path d="M${310+rnd(2)*140} 215l20-15 20 15-8 22h-24z" fill="#131313"/>`;for(let i=0;i<4;i++)g+=`<rect x="${60+i*200}" y="40" width="14" height="140" fill="#fff" opacity=".2"/><rect x="${40+i*200}" y="30" width="54" height="22" rx="4" fill="#fff" opacity=".6"/>`}
+ else if(s.cat==="conflict"){g+=`<circle cx="${560+rnd(1)*80}" cy="140" r="60" fill="${c}" opacity=".85"/><path d="M0 330 120 250 220 300 340 210 470 290 600 230 800 300V450H0z" fill="${b}"/><path d="M0 390 160 330 300 370 460 320 640 370 800 340V450H0z" fill="#000" opacity=".45"/>`;for(let i=0;i<3;i++)g+=`<path d="M${240+i*120} 240c-30-60 20-90 0-150" stroke="#cfc6b8" stroke-opacity=".25" stroke-width="${30-i*6}" fill="none" stroke-linecap="round"/>`}
+ else if(s.cat==="business"){for(let i=0;i<11;i++){const h=120+rnd(i)*240,x=i*76;g+=`<rect x="${x}" y="${450-h}" width="64" height="${h}" fill="${b}"/>`;for(let j=0;j<h/30-1;j++)for(let k=0;k<3;k++)if(rnd(i*7+j+k)>.45)g+=`<rect x="${x+8+k*18}" y="${470-h+j*30}" width="10" height="14" fill="${c}" opacity=".5"/>`}}
+ else {g+=`<circle cx="400" cy="200" r="110" fill="${c}" opacity=".9"/><rect x="355" y="300" width="90" height="60" rx="10" fill="${c}"/><path d="M370 320h60M370 340h60" stroke="${a}" stroke-width="6"/><path d="M400 150v80m-30-40 30 40 30-40" stroke="${a}" stroke-width="8" fill="none" stroke-linecap="round"/>`;for(let i=0;i<12;i++){const ang=i*Math.PI/6;g+=`<path d="M${400+Math.cos(ang)*140} ${200+Math.sin(ang)*140}L${400+Math.cos(ang)*175} ${200+Math.sin(ang)*175}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity=".7"/>`}}
+ return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(CAT[s.cat])} illustration"><defs><linearGradient id="g${r}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="l${r}" cx=".25" cy=".15" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="800" height="450" fill="url(#g${r})"/>${g}<rect width="800" height="450" fill="url(#l${r})"/></svg>`;
+}
+
+const imgSrc=s=>s.img||(s.ph&&PHOTOS[s.ph]?phUrl(s.ph):"");
+const pic=s=>{const u=imgSrc(s);return `<a class="art" href="#${s.id}" tabindex="-1" aria-hidden="true">${art(s)}${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0" onerror="this.remove()">`:""}</a>`};
+const credit=s=>{const p=s.ph&&PHOTOS[s.ph];return p?`<a class="credit" href="${esc(phPage(s.ph))}" target="_blank" rel="noopener">Photo: ${esc(p[1])} / ${esc(p[2])}</a>`:`<span class="credit">AVN News graphic</span>`};
+const lede=s=>{const t=s.body[0];return t.length>120?t.slice(0,120).replace(/[\s,.;]+\S*$/,"")+"…":t};
+const card=s=>`<article class="card"><div class="meta"><a class="chip" href="#${s.cat}">${esc(CAT[s.cat])}</a>${tm(s)}</div>${pic(s)}<h4><a href="#${s.id}">${esc(s.t)}</a></h4><p>${esc(lede(s))}</p></article>`;
+const grid=list=>`<div class="grid" style="--cols:${Math.min(4,Math.max(3,list.length))}">${list.map(card).join("")}</div>`;
+
+// chrome
+const navHTML=CATS.map(([k,v])=>`<li><a href="#${k}" data-k="${k}">${v}</a></li>`).join("");
+document.querySelectorAll("nav ul").forEach(u=>u.innerHTML=navHTML);
+const soc=`<a class="ib" href="${esc(X_URL)}" target="_blank" rel="noopener" aria-label="AVN News on X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${XPATH}"/></svg></a><a class="ib" href="#rss" aria-label="RSS feed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${RSSPATH}"/></svg></a>`;
+$("#soc1").innerHTML=soc;$("#soc2").innerHTML=soc;$("#yr").textContent=new Date().getFullYear();
+$("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const spark=(up,seed)=>{let y=14,p=[];for(let i=0;i<12;i++){const r=((seed*(i+7)*9301+49297)%233280)/233280;y+=(r-(up?.62:.38))*6;y=Math.max(3,Math.min(25,y));p.push(i*5.4+","+y.toFixed(1))}return`<svg viewBox="0 0 60 28" aria-hidden="true"><path d="M0 14H60" stroke="#444" stroke-dasharray="2 2"/><polyline points="${p.join(" ")}" fill="none" stroke="${up?"#2fb24c":"#e5484d"}" stroke-width="1.6"/></svg>`};
+const tick=TICKER.map(([n,p,c],i)=>{const up=c>=0,ch=p*c/100,dp=p<10?4:2;return`<a class="tk" href="#crypto" aria-label="${n} ${p} ${c}%"><div><b>${n}</b><span class="p">$${p.toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp})}</span></div><div class="${up?"up":"dn"}"><b>${up?"+":""}${ch.toFixed(dp)}</b>${up?"+":""}${c.toFixed(2)}%</div>${spark(up,i+3)}</a>`}).join("");
+$("#track").innerHTML=tick.repeat(4);
+
+// pages
+const STATIC={
+about:["About AVN News",["AVN News is a fast, around-the-clock newsroom covering markets, the economy, business, politics, world affairs, conflict, technology, crypto and sports.","Our reports are short and written in our own words. Every article lists the outlets whose reporting it draws on, so readers can check the original.","Photos come from Wikimedia Commons under free licenses; each is credited under the image and on our photo credits page."]],
+contact:["Contact Us",["News tips, corrections and partnership requests are welcome. The quickest way to reach the newsroom is on X."],`<p><a class="btn" style="display:inline-grid;place-items:center" href="${esc(X_URL)}" target="_blank" rel="noopener">Message AVN News on X</a></p>`],
+terms:["Terms of Use",["Content on AVN News is provided for information only and is not financial, legal or investment advice. Prices shown are snapshots and may be delayed.","Articles may be shared with a link back to AVN News. Republishing full articles requires written permission."]],
+privacy:["Data Protection Policy",["We use essential cookies to run the site and remember your cookie choice. We do not sell personal data.","You can withdraw consent at any time by clearing cookies in your browser."]]
+};
+function home(){
+ const all=STORIES,[top,...rest]=all;
+ let h=`<section class="lead"><article>${pic(top)}<div class="meta" style="margin-top:14px"><a class="chip" href="#${top.cat}">${esc(CAT[top.cat])}</a>${tm(top)}</div><h1><a href="#${top.id}">${esc(top.t)}</a></h1><p>${esc(top.body[0])}</p></article>
+ <aside class="rail"><h3><span class="dot"></span>Latest</h3><ol>${rest.slice(0,7).map(s=>`<li><a href="#${s.id}">${esc(s.t)}</a><span class="rm">${tm(s)}<a href="#${s.cat}">${esc(CAT[s.cat])}</a></span></li>`).join("")}</ol></aside></section>`;
+ h+=`<div class="sect"><h2>Top Stories</h2></div>${grid(rest.slice(7,11))}`;
+ for(const [k,v] of CATS.slice(1)){const l=STORIES.filter(s=>s.cat===k);if(l.length)h+=`<div class="sect"><h2>${v}</h2><a href="#${k}">More ${v} ›</a></div>${grid(l.slice(0,4))}`}
+ return h;
+}
+function list(title,items,extra=""){return `<div class="sect" style="margin-top:36px"><h2>${esc(title)}</h2><span class="time">${items.length} ${items.length===1?"story":"stories"}</span></div>${extra}`+(items.length?grid(items):`<p class="empty">No stories found. <a href="#home" style="color:var(--red)">Back to the front page</a></p>`)}
+function story(s){
+ const i=STORIES.indexOf(s),prev=STORIES[i-1],next=STORIES[i+1];
+ const rel=STORIES.filter(x=>x!==s&&(x.cat===s.cat||x.kw.some(k=>s.kw.includes(k)))).concat(STORIES.filter(x=>x!==s&&x.cat!==s.cat)).filter((x,j,a)=>a.indexOf(x)===j).slice(0,4);
+ const share=encodeURIComponent(s.t+" — AVN News");
+ return `<article class="story"><h1>${esc(s.t)}</h1><div class="info"><a class="chip" href="#${s.cat}">${esc(CAT[s.cat])}</a><span class="by">${esc(s.by)}</span>${tm(s)}<span class="rt">${readT(s)}</span></div>
+ <div style="position:relative">${pic(s)}${credit(s)}</div>
+ <div class="body">${s.body.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+ <div class="srcs"><b>Sources</b>${s.src.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>
+ <div class="foot"><div class="kws">${s.kw.map(k=>`<button class="chip kw" data-q="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+ <div class="share">Share:<a class="ib" href="https://x.com/intent/post?text=${share}" target="_blank" rel="noopener" aria-label="Share on X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${XPATH}"/></svg></a><button class="ib" data-act="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button></div></div>
+ <nav class="pager" aria-label="More stories">${prev?`<a href="#${prev.id}"><small>‹ Newer</small>${esc(prev.t)}</a>`:""}${next?`<a href="#${next.id}"><small>Older ›</small>${esc(next.t)}</a>`:""}</nav></article>
+ <div class="sect"><h2>Related News</h2></div>${grid(rel)}`;
+}
+function feedXML(){
+ const base=location.href.split("#")[0];
+ const it=STORIES.map(s=>`  <item>\n    <title>${esc(s.t)}</title>\n    <link>${esc(base+"#"+s.id)}</link>\n    <category>${esc(CAT[s.cat])}</category>\n    <pubDate>${new Date(s.d).toUTCString()}</pubDate>\n    <description>${esc(s.body[0])}</description>\n  </item>`).join("\n");
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>AVN News</title>\n  <link>${esc(base)}</link>\n  <description>Breaking news 24/7</description>\n${it}\n</channel>\n</rss>`;
+}
+function rss(){return `<article class="story"><h1>RSS Feed</h1><div class="body"><p>Add AVN News to your feed reader. Copy the feed below and host it as <b>feed.xml</b> next to this page, or paste it into any reader that accepts raw RSS.</p></div><p><button class="btn" data-act="copyfeed">Copy RSS feed</button></p><pre class="feed">${esc(feedXML())}</pre></article>`}
+function credits(){return `<article class="story"><h1>Photo credits</h1><div class="body"><p>Photos are from Wikimedia Commons and used under the licenses shown. Images were cropped to fit our layout.</p></div><ul style="padding-left:20px;line-height:1.7">${Object.keys(PHOTOS).map(k=>{const [f,a,l,u]=PHOTOS[k];return `<li><a style="color:var(--red);text-decoration:underline" href="${esc(phPage(k))}" target="_blank" rel="noopener">${esc(f.replace(/\.(jpe?g|png|tif)$/i,""))}</a> — ${esc(a)}, ${u?`<a style="text-decoration:underline" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:esc(l)}</li>`}).join("")}</ul></article>`}
+function render(){
+ const k=(location.hash||"#home").slice(1)||"home",pg=$("#page");let h,title="AVN News",on=k;
+ const s=STORIES.find(x=>x.id===k);
+ if(s){h=story(s);title=s.t+" - AVN News";on=s.cat}
+ else if(k==="rss"){h=rss();title="RSS - AVN News";on=""}
+ else if(k==="credits"){h=credits();title="Photo credits - AVN News";on=""}
+ else if(STATIC[k]){const [t,ps,x]=STATIC[k];h=`<article class="story"><h1>${t}</h1><div class="body">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${x||""}</article>`;title=t+" - AVN News";on=""}
+ else if(CAT[k]&&k!=="home"){h=list(CAT[k],STORIES.filter(x=>x.cat===k));title=CAT[k]+" - AVN News"}
+ else{h=home();on="home"}
+ pg.innerHTML=h;document.title=title;
+ document.querySelectorAll("nav a[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===on));
+ closeMenu();window.scrollTo(0,0);
+}
+function doSearch(q){q=q.trim();const l=q.toLowerCase();if(!l){render();return}
+ const r=STORIES.filter(s=>(s.t+" "+s.body.join(" ")+" "+s.kw.join(" ")+" "+CAT[s.cat]).toLowerCase().includes(l));
+ $("#page").innerHTML=list(`Search: ${q}`,r);document.title="Search - AVN News";
+ document.querySelectorAll("nav a[data-k]").forEach(a=>a.classList.remove("on"));window.scrollTo(0,0)}
+function openSearch(q){const sb=$("#search");sb.classList.add("open");document.querySelectorAll('[data-act=search]').forEach(b=>b.setAttribute("aria-expanded","true"));if(q!=null){$("#q").value=q;doSearch(q)}window.scrollTo(0,0);setTimeout(()=>$("#q").focus(),50)}
+function closeMenu(){$("#nav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false")}
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
+function copy(text,ok){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(ok),()=>toast("Copy not allowed here — select and copy manually"))}
+
+addEventListener("hashchange",render);
+document.addEventListener("click",e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&a.getAttribute("href")===(location.hash||"#home")){e.preventDefault();render();return}
+ const kw=e.target.closest("[data-q]");if(kw){openSearch(kw.dataset.q);return}
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const act=b.dataset.act;
+ if(act==="search"){const sb=$("#search");if(sb.classList.contains("open")&&scrollY<200){sb.classList.remove("open");b.setAttribute("aria-expanded","false")}else openSearch()}
+ else if(act==="clear"){$("#q").value="";render();$("#q").focus()}
+ else if(act==="top")window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ else if(act==="copy")copy(location.href,"Link copied");
+ else if(act==="copyfeed")copy(feedXML(),"RSS feed copied");
+});
+$("#sform").addEventListener("submit",e=>{e.preventDefault();doSearch($("#q").value)});
+let st;$("#q").addEventListener("input",e=>{clearTimeout(st);st=setTimeout(()=>doSearch(e.target.value),200)});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Escape"){$("#search").classList.remove("open");e.target.blur()}});
+$("#burger").addEventListener("click",()=>{const o=$("#nav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)});
+const mini=$("#mini"),hdr=document.querySelector("header");
+const io=new IntersectionObserver(([en])=>mini.classList.toggle("show",!en.isIntersecting));io.observe(hdr);
+let ok=false;try{ok=localStorage.getItem("avn-cookies")==="1"}catch(e){}
+const cb=$("#cookie"),pad=()=>{document.body.style.paddingBottom=cb.hidden?"":cb.offsetHeight+"px"};
+if(!ok){cb.hidden=false;pad();const cro=new ResizeObserver(pad);cro.observe(cb)}
+$("#ok").addEventListener("click",()=>{cb.hidden=true;pad();try{localStorage.setItem("avn-cookies","1")}catch(e){}});
+render();
+}
+</script>
+</body>
+</html>
