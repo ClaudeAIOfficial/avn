@@ -19,7 +19,6 @@ Everything lives near the top of the `<script>` block in `index.html`:
 | Articles | `STORIES` array. Each story has `cat`, `d` (publish time, ISO), `by`, `t` (headline), `kw` (tags), `src` (sources as `[name, url]`), `body` (paragraphs) and `ph` (photo key). |
 | Photos | `PHOTOS` map: Wikimedia Commons file name, author, license, license URL. Images load from Wikimedia at 960px wide. A story can also use its own photo with `img: "https://..."`. |
 | Ticker | `TICKER` array: `[symbol, price, 24h %]`. |
-| X profile | `X_URL`. Set it to your account, e.g. `https://x.com/yourhandle`. |
 
 Categories: `markets`, `economy`, `business`, `politics`, `world`, `conflict` (shown as War/Terrorism), `technology`, `crypto`, `sports`, `insights`.
 
